@@ -314,8 +314,20 @@ with st.form("customer_assessment_form"):
             label = pretty_label(feature)
 
             
+           
             with cols[index % 2]:
-                if numeric_series.notna().all() and set(numeric_series.dropna().unique()).issubset({0, 1}):
+                if feature == "reamining_contract":
+                    customer_data[feature] = st.number_input(
+                        label,
+                        min_value=float(numeric_series.min()),
+                        max_value=float(numeric_series.max()),
+                        value=float(numeric_series.median()),
+                        step=0.01,
+                        format="%.2f",
+                        key=f"input_{feature}"
+                    )
+
+                elif numeric_series.notna().all() and set(numeric_series.dropna().unique()).issubset({0, 1}):
                     answer = st.selectbox(
                         label,
                         ["Select an option", "Yes", "No"],
@@ -324,22 +336,11 @@ with st.form("customer_assessment_form"):
                     customer_data[feature] = 1 if answer == "Yes" else 0 if answer == "No" else None
 
                 elif numeric_series.notna().sum() >= len(series) * 0.8:
-                    if feature == "reamining_contract":
-                        customer_data[feature] = st.number_input(
-                            label,
-                            min_value=float(numeric_series.min()),
-                            max_value=float(numeric_series.max()),
-                            value=float(numeric_series.median()),
-                            step=0.01,
-                            format="%.2f",
-                            key=f"input_{feature}"
-                        )
-                    else:
-                        customer_data[feature] = st.text_input(
-                            label,
-                            placeholder=f"Enter {label.lower()}",
-                            key=f"input_{feature}"
-                        )
+                    customer_data[feature] = st.text_input(
+                        label,
+                        placeholder=f"Enter {label.lower()}",
+                        key=f"input_{feature}"
+                    )
 
                 else:
                     options = series.dropna().unique().tolist()
